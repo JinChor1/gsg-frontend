@@ -50,19 +50,3 @@ jobs:
           name: dist
           path: dist
           retention-days: 7
-
-  docker:
-    # x86_64 (amd64), same as the Google Cloud e2-micro server.
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v7
-      - uses: docker/setup-buildx-action@v4
-      - name: Build production image (amd64)
-        uses: docker/build-push-action@v7
-        with:
-          context: .
-          push: false
-          tags: gsg-frontend:ci
-          cache-from: type=gha
-          cache-to: type=gha,mode=max

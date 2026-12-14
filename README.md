@@ -31,13 +31,13 @@ See [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) and the backend's assumptions t
 
 ## Hosted
 
-Not deployed yet. Target: one Google Cloud free tier VM (`e2-micro`), deployed by pushing a `vX.Y.Z` tag on `main` — see [gsg-backend/docs/DEPLOYMENT.md](https://github.com/JinChor1/gsg-backend/blob/dev_main/docs/DEPLOYMENT.md).
+Not hosted (optional in the assignment). Run it locally with the steps above.
 
 ## Docs
 
 - [Requirements & Figma links](docs/REQUIREMENTS.md)
 - [Decisions (ADRs)](docs/DECISIONS.md)
 - [Setup log & env vars](docs/SETUP.md)
-- [Roadmap, CI/CD & hosting plan](docs/ROADMAP.md)
+- [Roadmap](docs/ROADMAP.md)
 - [GitHub & CI/CD setup, branching, releases](docs/CI-CD.md)
 - Claude Code config: [.claude/](.claude/)
