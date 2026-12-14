@@ -18,7 +18,7 @@ All optional assignment items are in scope except hosting, which is planned belo
 - [ ] Subset fonts to latin / align with Figma font
 - [ ] Optional: Playwright smoke E2E against the local backend
 
-## Phase 3 — GitHub + CI/CD (next session)
+## Phase 3 — GitHub + CI/CD: CI done 2026-12-14 ([CI-CD.md](CI-CD.md)); CD waits for hosting
 
 Repo: `gsg-frontend` (public). Branch protection on `main`.
 
