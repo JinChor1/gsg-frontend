@@ -110,6 +110,10 @@ it('shows the empty state with a single centred Add button and no header button'
   expect(
     screen.getByText('There are no existing teachers yet.', { selector: 'p:not([role=status])' }),
   ).toBeVisible()
+  // Read once, by the status region: the visible copy is hidden from assistive tech.
+  expect(
+    screen.getByText('There are no existing teachers yet.', { selector: 'p:not([role=status])' }),
+  ).toHaveAttribute('aria-hidden', 'true')
   const links = screen.getAllByRole('link', { name: 'Add Teacher' })
   expect(links).toHaveLength(1)
   expect(links[0]).toHaveAttribute('href', '/teachers/new')

@@ -1,7 +1,12 @@
 import { QueryClientProvider } from '@tanstack/react-query'
 import { act, renderHook, waitFor } from '@testing-library/react'
 import type { ReactNode } from 'react'
-import { teacherKeys, useCreateTeacher, useTeachers } from '@/features/teachers/queries'
+import {
+  teacherKeys,
+  useAvailableTeachers,
+  useCreateTeacher,
+  useTeachers,
+} from '@/features/teachers/queries'
 import { ApiError } from '@/lib/api-client'
 import { createTestQueryClient, mockFetchOnce } from '@/test/test-utils'
 
@@ -32,6 +37,30 @@ function setup() {
 it('builds query keys under the shared teachers root', () => {
   expect(teacherKeys.all).toEqual(['teachers'])
   expect(teacherKeys.list()).toEqual(['teachers', 'list'])
+  expect(teacherKeys.available()).toEqual(['teachers', 'available'])
+})
+
+it('fetches the available form teachers from GET /api/teachers?available=true', async () => {
+  const fetchMock = mockFetchOnce({ data: [wong] })
+  const queryClient = createTestQueryClient()
+  const wrapper = ({ children }: { children: ReactNode }) => (
+    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+  )
+  const { result } = renderHook(() => useAvailableTeachers(), { wrapper })
+
+  await waitFor(() => expect(result.current.data).toEqual([wong]))
+  expect(fetchMock.mock.calls[0]![0]).toBe('/api/teachers?available=true')
+})
+
+it('marks the available form teachers stale after creating a teacher', async () => {
+  const { result, queryClient } = setup()
+  queryClient.setQueryData(teacherKeys.available(), { data: [] })
+  mockFetchOnce({ data: [] })
+  mockFetchOnce(wong, { status: 201 })
+  mockFetchOnce({ data: [wong] })
+
+  await act(() => result.current.create.mutateAsync(wong))
+  expect(queryClient.getQueryState(teacherKeys.available())?.isInvalidated).toBe(true)
 })
 
 it('fetches GET /api/teachers and exposes the data array', async () => {

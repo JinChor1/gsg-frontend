@@ -26,7 +26,11 @@ const wong = {
   contactNumber: '63833637',
 }
 
-function renderForm({ withTeachersPage = false, queryClient = createTestQueryClient() } = {}) {
+function renderForm({
+  withTeachersPage = false,
+  queryClient = createTestQueryClient(),
+  state = undefined as unknown,
+} = {}) {
   const user = userEvent.setup()
   const utils = renderWithProviders(
     <Routes>
@@ -35,8 +39,10 @@ function renderForm({ withTeachersPage = false, queryClient = createTestQueryCli
         path="/teachers"
         element={withTeachersPage ? <TeachersPage /> : <p>Teachers list</p>}
       />
+      <Route path="/classes/new" element={<p>Add Class form</p>} />
+      <Route path="/elsewhere" element={<p>Elsewhere</p>} />
     </Routes>,
-    { route: '/teachers/new', queryClient },
+    { route: { pathname: '/teachers/new', state }, queryClient },
   )
   return { user, ...utils }
 }
@@ -332,6 +338,8 @@ describe('submitting', () => {
     expect(toast.success).not.toHaveBeenCalled()
     expect(screen.queryByText('Teachers list')).not.toBeInTheDocument()
     expect(submitButton()).toBeEnabled()
+    // Focus comes back to the (re-enabled) button, so Enter retries.
+    await waitFor(() => expect(submitButton()).toHaveFocus())
     // Input is kept so the user can retry.
     expect(nameInput()).toHaveValue(' Hannah Low ')
   })
@@ -359,5 +367,34 @@ describe('submitting', () => {
     await waitFor(() =>
       expect(toast.error).toHaveBeenCalledWith('Could not add the teacher. Please try again.'),
     )
+  })
+
+  it('returns to Add Class after saving when opened from its "Add a teacher" link', async () => {
+    mockFetchOnce(hannah, { status: 201 })
+    const { user } = renderForm({ state: { returnTo: '/classes/new' } })
+    await fillValid(user)
+    await user.click(submitButton())
+    expect(await screen.findByText('Add Class form')).toBeInTheDocument()
+  })
+
+  it('ignores a returnTo that is not whitelisted', async () => {
+    mockFetchOnce(hannah, { status: 201 })
+    const { user } = renderForm({ state: { returnTo: '/elsewhere' } })
+    await fillValid(user)
+    await user.click(submitButton())
+    expect(await screen.findByText('Teachers list')).toBeInTheDocument()
+  })
+
+  it('sends a single POST for back-to-back Enter presses', async () => {
+    let resolve!: (res: Response) => void
+    const fetchMock = jest
+      .spyOn(globalThis, 'fetch')
+      .mockReturnValue(new Promise<Response>((r) => (resolve = r)))
+    const { user } = renderForm()
+    await fillValid(user)
+    await user.type(contactInput(), '{Enter}{Enter}')
+    resolve({ ok: true, status: 201, json: async () => hannah } as Response)
+    expect(await screen.findByText('Teachers list')).toBeInTheDocument()
+    expect(fetchMock).toHaveBeenCalledTimes(1)
   })
 })
