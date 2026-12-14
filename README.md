@@ -1,6 +1,8 @@
 # GSG School Admin — Web
 
-React + TypeScript admin UI to register and list teachers and classes (GSG full-stack take-home). API: `gsg-backend`.
+[![CI](https://github.com/JinChor1/gsg-frontend/actions/workflows/ci.yml/badge.svg)](https://github.com/JinChor1/gsg-frontend/actions/workflows/ci.yml)
+
+React + TypeScript admin UI to register and list teachers and classes (GSG full-stack take-home). API: [gsg-backend](https://github.com/JinChor1/gsg-backend).
 
 > Status: project scaffold. Screens are tracked in [docs/ROADMAP.md](docs/ROADMAP.md).
 
@@ -37,4 +39,5 @@ Not deployed yet — options in [docs/ROADMAP.md](docs/ROADMAP.md#hosting-plan-d
 - [Decisions (ADRs)](docs/DECISIONS.md)
 - [Setup log & env vars](docs/SETUP.md)
 - [Roadmap, CI/CD & hosting plan](docs/ROADMAP.md)
+- [GitHub & CI/CD setup](docs/CI-CD.md)
 - Claude Code config: [.claude/](.claude/)
