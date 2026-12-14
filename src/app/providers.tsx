@@ -1,7 +1,6 @@
-import { QueryClientProvider } from '@tanstack/react-query'
-import { lazy, Suspense, useState, type ReactNode } from 'react'
+import { QueryClientProvider, type QueryClient } from '@tanstack/react-query'
+import { lazy, Suspense, type ReactNode } from 'react'
 import { Toaster } from '@/components/ui/sonner'
-import { createQueryClient } from '@/lib/query-client'
 
 // Devtools are lazy-loaded and only in dev, so they never ship in the prod bundle.
 const ReactQueryDevtools = import.meta.env.DEV
@@ -10,12 +9,13 @@ const ReactQueryDevtools = import.meta.env.DEV
     )
   : () => null
 
-export function AppProviders({ children }: { children: ReactNode }) {
-  const [queryClient] = useState(createQueryClient)
+type Props = { queryClient: QueryClient; children: ReactNode }
+
+export function AppProviders({ queryClient, children }: Props) {
   return (
     <QueryClientProvider client={queryClient}>
       {children}
-      <Toaster richColors position="top-right" />
+      <Toaster position="top-right" />
       <Suspense fallback={null}>
         <ReactQueryDevtools buttonPosition="bottom-left" />
       </Suspense>

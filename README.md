@@ -4,7 +4,7 @@
 
 React + TypeScript admin UI to register and list teachers and classes (GSG full-stack take-home). API: [gsg-backend](https://github.com/JinChor1/gsg-backend).
 
-> Status: project scaffold. Screens are tracked in [docs/ROADMAP.md](docs/ROADMAP.md).
+> Status: Teachers list and Add Teacher pages done (from the Figma design); Classes pages next ([docs/ROADMAP.md](docs/ROADMAP.md)).
 
 **Stack:** Vite · React 19 · TypeScript · React Router 7 · TanStack Query · React Hook Form + Zod · Zustand · shadcn/ui + Tailwind v4 · lodash-es · Jest + Testing Library.
 
