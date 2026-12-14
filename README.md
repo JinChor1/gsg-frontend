@@ -31,7 +31,7 @@ See [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) and the backend's assumptions t
 
 ## Hosted
 
-Not deployed yet. Target: one Oracle Cloud Always Free VM, deployed by pushing a `vX.Y.Z` tag on `main` — see [gsg-backend/docs/DEPLOYMENT.md](https://github.com/JinChor1/gsg-backend/blob/dev_main/docs/DEPLOYMENT.md).
+Not deployed yet. Target: one Google Cloud free tier VM (`e2-micro`), deployed by pushing a `vX.Y.Z` tag on `main` — see [gsg-backend/docs/DEPLOYMENT.md](https://github.com/JinChor1/gsg-backend/blob/dev_main/docs/DEPLOYMENT.md).
 
 ## Docs
 

@@ -33,7 +33,7 @@ Repo: `gsg-frontend` (public). Branch protection on `main`.
 Extras: Dependabot, `concurrency` cancel-in-progress, Lighthouse CI on the preview build (performance ≥ 90).
 `deploy.yml`: on push to main after CI → deploy `dist/` (shape depends on hosting choice); preview deployments per PR if the host supports it.
 
-## Hosting plan (decided: Oracle Cloud Always Free VPS — see ADR and DEPLOYMENT.md; options below kept for reference)
+## Hosting plan (decided: Google Cloud free tier `e2-micro` VM — see ADR-013 and DEPLOYMENT.md; options below kept for reference)
 
 | Option                  | How                                                                          | Pros                                         | Cons                          |
 | ----------------------- | ---------------------------------------------------------------------------- | -------------------------------------------- | ----------------------------- |
