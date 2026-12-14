@@ -81,3 +81,11 @@ Guiding priority for every decision: **performance first, UX second, then the re
 - **Decision:** One `ci.yml` workflow (details in `docs/CI-CD.md`); protected `main` requiring a PR and green `ci`; Dependabot weekly for npm and Actions. Actions on their current majors (checkout/setup-node/upload-artifact v7), which run on Node 24.
 - **Alternatives:** Separate workflows per check (more parallel, slower overall for a small repo); required reviews (impossible for a solo developer).
 - **Consequences:** Every change runs the full check suite in about 1 minute. CD is deferred until hosting is chosen.
+
+## ADR-013: Branching model and tag-triggered deployment to an Oracle Cloud VPS
+
+- **Date:** 2026-12-14 · **Status:** Accepted (chosen by project owner)
+- **Context:** Hosting decided: Oracle Cloud Always Free VM running DB + Redis + API + web. Releases should be explicit.
+- **Decision:** `main` (tags only) / `dev_main` (default, integration) / `feat|fix|chore|hotfix/*`, enforced by a `branch-policy` required check. A `vX.Y.Z` tag on `main` runs CI, builds an arm64 image (native `ubuntu-24.04-arm` runner) to GHCR and deploys over SSH with Docker Compose; Caddy terminates TLS. The web image is the static build on unprivileged nginx (port 8080); Caddy compresses and routes `/api` to the API, so the browser stays same-origin.
+- **Alternatives:** Deploy on every push to `main` (less control); managed PaaS (see the hosting table in ROADMAP); building images on the VM (slow, uses the VM's CPU).
+- **Consequences:** Free hosting with one VM as a single point of failure; nightly `pg_dump` backups on the VM. Rollback = `deploy.sh <service> <older tag>`.

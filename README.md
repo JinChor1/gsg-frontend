@@ -31,7 +31,7 @@ See [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) and the backend's assumptions t
 
 ## Hosted
 
-Not deployed yet — options in [docs/ROADMAP.md](docs/ROADMAP.md#hosting-plan-decide-later).
+Not deployed yet. Target: one Oracle Cloud Always Free VM, deployed by pushing a `vX.Y.Z` tag on `main` — see [gsg-backend/docs/DEPLOYMENT.md](https://github.com/JinChor1/gsg-backend/blob/dev_main/docs/DEPLOYMENT.md).
 
 ## Docs
 
@@ -39,5 +39,5 @@ Not deployed yet — options in [docs/ROADMAP.md](docs/ROADMAP.md#hosting-plan-d
 - [Decisions (ADRs)](docs/DECISIONS.md)
 - [Setup log & env vars](docs/SETUP.md)
 - [Roadmap, CI/CD & hosting plan](docs/ROADMAP.md)
-- [GitHub & CI/CD setup](docs/CI-CD.md)
+- [GitHub & CI/CD setup, branching, releases](docs/CI-CD.md)
 - Claude Code config: [.claude/](.claude/)

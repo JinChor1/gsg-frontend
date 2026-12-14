@@ -54,6 +54,12 @@ Import with the `@/` alias. Tests sit next to the code as `*.test.ts(x)`.
 - Don't hand-edit `package-lock.json`. Ask before adding a dependency; justify bundle cost (gzip KB) in `docs/DECISIONS.md`.
 - Record every notable decision in `docs/DECISIONS.md` (use the `record-decision` skill).
 
+## Git workflow
+
+- Never commit to `main` or `dev_main` directly. Branch from `dev_main` as `feat/…`, `fix/…` or `chore/…` (lowercase kebab-case) and open a PR into `dev_main`; squash-merge.
+- `hotfix/…` branches start from `main`, PR into `main`, then back-merge `main` → `dev_main`.
+- Releases: PR `dev_main` → `main` with a merge commit, then tag `vX.Y.Z` on `main` — the tag deploys to production. Only tag when the user asks. Details: `docs/CI-CD.md`.
+
 ## Agents & skills
 
 Agents in `.claude/agents/`: code-reviewer, react-specialist, unit-test-writer, performance-auditor, ux-accessibility-reviewer, figma-implementer.
