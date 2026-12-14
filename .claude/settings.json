@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(npm run dev)",
+      "Bash(npm run build)",
+      "Bash(npm run typecheck)",
+      "Bash(npm run lint)",
+      "Bash(npm run format)",
+      "Bash(npm run format:check)",
+      "Bash(npm run analyze)",
+      "Bash(npm test)",
+      "Bash(npm test *)",
+      "Bash(npm run test:*)",
+      "Bash(npx jest *)",
+      "Bash(npx shadcn@latest add *)",
+      "Bash(npm run ui:add *)"
+    ],
+    "deny": ["Read(./.env)", "Read(./.env.*)"]
+  }
+}
