@@ -6,14 +6,14 @@ All optional assignment items are in scope except hosting, which was decided aga
 
 - [x] Map the 4 Figma nodes to screens (`docs/REQUIREMENTS.md`), align theme tokens (primary blue, focus ring)
 - [x] Teachers: list (table, skeleton, empty and error states) + Add Teacher page (RHF + Zod, native subject select, toasts, unsaved-changes guard)
-- [ ] Classes: list + Add Class page (level select, name, form-teacher select; Figma empty-teachers hint "No existing teachers. Add a teacher") — reuse the native select and `forms` chunk
+- [x] Classes: list + Add Class page (level select, name, form-teacher select listing only available teachers; "No existing teachers." + "Add a teacher" link)
 - [ ] Error UX: API `{ error }` shown inline/toast; 404 page; error boundary per route (`errorElement`)
 
 ## Phase 2 — Optional items & quality
 
 - [ ] **Unit tests** — schemas, forms, lists, hooks (≥ 70%, aim 85%)
 - [ ] **README** — run instructions, assumptions (hosted links: not applicable)
-- [ ] Prefetch list queries on nav hover (`queryClient.prefetchQuery`) and in route loaders (route loader done for `/teachers`)
+- [ ] Prefetch list queries on nav hover (`queryClient.prefetchQuery`) and in route loaders (route loaders done for `/teachers`, `/classes`, `/classes/new`; hover prefetch of available teachers)
 - [ ] Accessibility pass (`ux-accessibility-reviewer` agent) and performance pass (`perf-check` skill)
 - [ ] Subset fonts to latin / align with Figma font
 - [ ] Optional: Playwright smoke E2E against the local backend

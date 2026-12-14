@@ -1,6 +1,7 @@
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Link, Route, Routes } from 'react-router'
+import { Component as AddClassPage } from '@/pages/add-class-page'
 import { Component as AddTeacherPage } from '@/pages/add-teacher-page'
 import { Component as ClassesPage } from '@/pages/classes-page'
 import { Component as NotFoundPage } from '@/pages/not-found-page'
@@ -14,6 +15,7 @@ it.each([
   [TeachersPage, 'Teachers'],
   [AddTeacherPage, 'Add Teacher'],
   [ClassesPage, 'Classes'],
+  [AddClassPage, 'Add Class'],
   [NotFoundPage, 'Page not found'],
 ])('renders page heading', async (Page, heading) => {
   renderWithProviders(<Page />)
@@ -24,6 +26,7 @@ it.each([
   [TeachersPage, 'Teachers · School Portal'],
   [AddTeacherPage, 'Add Teacher · School Portal'],
   [ClassesPage, 'Classes · School Portal'],
+  [AddClassPage, 'Add Class · School Portal'],
   [NotFoundPage, 'Page not found · School Portal'],
 ])('sets the document title', async (Page, title) => {
   renderWithProviders(<Page />)

@@ -1,10 +1,11 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { ArrowLeftIcon } from 'lucide-react'
-import { useEffect, type ReactNode } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { Link, useBlocker, useNavigate } from 'react-router'
+import { Link, useLocation, useNavigate } from 'react-router'
 import { toast } from 'sonner'
-import { ConfirmDialog } from '@/components/common/confirm-dialog'
+import { FieldMessage } from '@/components/common/field-message'
+import { UnsavedChangesGuard } from '@/components/common/unsaved-changes-guard'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Field, FieldGroup, FieldLabel } from '@/components/ui/field'
@@ -17,7 +18,9 @@ import {
   type CreateTeacherFormValues,
   type CreateTeacherInput,
 } from '@/features/teachers/schema'
+import { useGuardedSubmit } from '@/hooks/use-guarded-submit'
 import { ApiError } from '@/lib/api-client'
+import { returnPathFrom, SAVED_NAV_STATE } from '@/lib/nav-state'
 
 const DEFAULT_VALUES: CreateTeacherFormValues = {
   name: '',
@@ -26,26 +29,13 @@ const DEFAULT_VALUES: CreateTeacherFormValues = {
   contactNumber: '',
 }
 
-type NavState = { teacherAdded?: boolean }
-
 const GENERIC_ERROR = 'Could not add the teacher. Please try again.'
-
-/**
- * Field error text, linked to its control via aria-describedby. Deliberately not
- * role="alert": on submit focus moves to the first invalid field, which announces it.
- */
-function FieldMessage({ id, children }: { id: string; children?: ReactNode }) {
-  if (!children) return null
-  return (
-    <p id={id} className="text-destructive text-sm">
-      {children}
-    </p>
-  )
-}
 
 /** Add Teacher form (Figma 6-1512, error state "Add Teacher – Error State"). */
 export function AddTeacherForm() {
   const navigate = useNavigate()
+  // Opened from Add Class ("Add a teacher"): go back there after saving.
+  const returnTo = returnPathFrom(useLocation().state)
   const createTeacher = useCreateTeacher()
   const {
     register,
@@ -62,41 +52,43 @@ export function AddTeacherForm() {
     reValidateMode: 'onChange',
   })
 
-  // Unsaved changes: confirm before leaving (Back link, tabs, browser back).
-  const blocker = useBlocker(
-    ({ currentLocation, nextLocation }) =>
-      isDirty &&
-      !(nextLocation.state as NavState | null)?.teacherAdded &&
-      currentLocation.pathname !== nextLocation.pathname,
-  )
-
   // One pending flag: the request is in flight. (Not RHF's isSubmitting — that is also true
   // during validation, and a disabled fieldset would then block focusing the first invalid field.)
   const pending = createTeacher.isPending
 
-  // The fieldset is disabled while pending, so focusing the email field for a 409 must
-  // wait until it is enabled again.
-  const emailErrorType = errors.email?.type
+  const submitRef = useRef<HTMLButtonElement>(null)
+  // Where focus goes after a failed request. The fieldset is disabled while pending, so it is
+  // applied once pending clears; each request is a new object, applied once.
+  const [focusRequest, setFocusRequest] = useState<{ target: 'email' | 'submit' } | null>(null)
+  const appliedFocusRequest = useRef<object | null>(null)
+  const setFocusTarget = (target: 'email' | 'submit') => setFocusRequest({ target })
   useEffect(() => {
-    if (!pending && emailErrorType === 'server') setFocus('email')
-  }, [pending, emailErrorType, setFocus])
+    if (pending || !focusRequest || appliedFocusRequest.current === focusRequest) return
+    appliedFocusRequest.current = focusRequest
+    if (focusRequest.target === 'submit') submitRef.current?.focus()
+    else setFocus(focusRequest.target)
+  }, [pending, focusRequest, setFocus])
 
-  const onSubmit = handleSubmit(async (values) => {
+  const submit = handleSubmit(async (values) => {
     try {
       await createTeacher.mutateAsync(values)
     } catch (error) {
       if (error instanceof ApiError && error.status === 409) {
         // Duplicate email: show it where the user can fix it.
         setError('email', { type: 'server', message: error.message })
+        setFocusTarget('email')
       } else {
         toast.error(error instanceof ApiError ? error.message : GENERIC_ERROR)
+        setFocusTarget('submit')
       }
       return
     }
     toast.success('Teacher added')
-    // The flag tells the unsaved-changes blocker that this navigation is the successful exit.
-    await navigate('/teachers', { state: { teacherAdded: true } satisfies NavState })
+    // The state tells the unsaved-changes guard that this navigation is the successful exit;
+    // `replace` keeps the finished form out of history (browser Back doesn't reopen it).
+    await navigate(returnTo ?? '/teachers', { state: SAVED_NAV_STATE, replace: true })
   })
+  const onSubmit = useGuardedSubmit(submit)
 
   const describedBy = (field: keyof CreateTeacherFormValues, id: string) =>
     errors[field] ? id : undefined
@@ -198,20 +190,13 @@ export function AddTeacherForm() {
             Back
           </Link>
         </Button>
-        <Button type="submit" disabled={pending}>
+        <Button ref={submitRef} type="submit" disabled={pending}>
           {pending ? 'Adding…' : 'Add Teacher'}
         </Button>
       </div>
 
-      <ConfirmDialog
-        open={blocker.state === 'blocked'}
-        title="Discard this teacher?"
-        description="The details you entered will be lost."
-        cancelLabel="Keep editing"
-        confirmLabel="Discard"
-        onCancel={() => blocker.reset?.()}
-        onConfirm={() => blocker.proceed?.()}
-      />
+      {/* Unsaved changes: confirm before leaving (Back link, tabs, browser back). */}
+      <UnsavedChangesGuard when={isDirty} title="Discard this teacher?" />
     </form>
   )
 }
