@@ -1,9 +1,10 @@
 import { Link } from 'react-router'
+import { PageHeader } from '@/components/layout/page-header'
 
 export function Component() {
   return (
     <div className="space-y-2">
-      <h1 className="text-2xl font-semibold">Page not found</h1>
+      <PageHeader title="Page not found" />
       <Link to="/" className="text-sm underline">
         Back to home
       </Link>

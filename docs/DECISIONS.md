@@ -62,6 +62,7 @@ Guiding priority for every decision: **performance first, UX second, then the re
 - **Date:** 2026-12-14 · **Status:** Accepted
 - **Decision:** Rolldown `advancedChunks` splits `react`, `router`, `query` vendor chunks for long-term caching. `npm run analyze` produces `dist/stats.html`. Budgets: initial JS ≤ 150 KB gz, route chunk ≤ 30 KB gz, CSS ≤ 15 KB gz.
 - **Baseline (empty shell):** react 68 KB, router 30 KB, query 7 KB, app 24 KB, CSS 9.7 KB (gzip).
+- **Update 2026-12-15 (honest route budgets):** `npm run size` reads Vite's `.vite/manifest.json` and budgets each lazy route's **whole closure**: the route chunk plus every chunk it imports that the initial load doesn't already have, vendor groups included. Only the initial vendor chunks (`react`, `router`, `query`, runtime) are exempt, because they're counted in initial JS. A `forms` vendor group (react-hook-form, resolvers, zod) is kept for long-term caching and shared by form routes, but counts toward each route's 30 KB. This closed a loophole where moving code into a vendor group let a 51 KB route pass.
 
 ## ADR-010: Tooling — oxlint + Prettier, npm, Node ≥ 22
 
@@ -89,3 +90,16 @@ Guiding priority for every decision: **performance first, UX second, then the re
 - **Decision:** `main` (release tags only) / `dev_main` (default, integration) / `feat|fix|chore|hotfix/*`, enforced by a required `branch-policy` check. A `vX.Y.Z` tag on `main` runs the full CI suite and creates a GitHub Release. No deployment workflow, server scripts or production environment.
 - **Alternatives:** Tag-triggered deploy to a single VPS with Docker Compose + Caddy (built, then removed); managed PaaS (cold starts on free tiers).
 - **Consequences:** Reviewers run the app locally using the README. If hosting is wanted later, add a deploy job after the `ci` job in `release.yml`.
+
+## ADR-014: Teachers screens from Figma — shell, native select, zod/mini, accessibility
+
+- **Date:** 2026-12-15 · **Status:** Accepted
+- **Design source:** the Figma file was read in view-only mode (no Figma API connected); the screen mapping and the details that matter are in `docs/REQUIREMENTS.md` ("What the design settles"). Flows and input controls follow it; pixel-perfect is not a goal (assignment rule).
+- **Shell:** the sidebar placeholder is replaced by the Figma top header ("School Portal" logo, Classes/Teachers tabs). Each page sets its `<title>`, and focus moves to the page heading after client-side navigation.
+- **Add pages, not dialogs:** Figma shows Add Teacher as its own page (`/teachers/new`) with Back; an unsaved-changes guard (`useBlocker` + a native `<dialog>`) protects typed input.
+- **Subject is a fixed list:** the 9 subjects from the Figma documentation note, as a dropdown (owner decision; the backend will enforce the same list).
+- **Native `<select>` instead of Radix Select (owner decision):** Radix Select plus its popper/scroll-lock cost ~30 KB gz, doubling the Add Teacher route to ~56 KB against the 30 KB budget. A styled native select keeps the route at ~25 KB, behaves best on mobile and is accessible by default; the open option list uses the OS style instead of Figma's.
+- **`zod/mini` for form schemas:** same package and rules, functional `.check()` style; measured ~17 KB gz smaller than classic zod for this form.
+- **Validation timing:** errors appear on submit, then update as the user types (`mode: 'onSubmit'`, `reValidateMode: 'onChange'`). Validating on blur inserted error text that moved the Submit button between mouse-down and mouse-up, so the click was lost.
+- **Data:** a non-blocking route loader starts `GET /api/teachers` in parallel with the page chunk (no request waterfall); after a create the new teacher is appended to the cached list immediately, then the list is revalidated. A failed background refresh keeps the table and shows a toast.
+- **Accessibility from the review:** full-strength blue focus ring (≥ 3:1), toasts without `richColors` (contrast), scrollable table region reachable by keyboard with a caption, `aria-required`, one polite status for loading/pending instead of per-field alerts, `aria-current="true"` for the Teachers tab on its sub-page, dark-mode primary with dark text (≥ 4.5:1).

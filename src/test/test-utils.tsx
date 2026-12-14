@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, type RenderOptions } from '@testing-library/react'
-import type { ReactElement, ReactNode } from 'react'
-import { MemoryRouter } from 'react-router'
+import { useState, type ReactElement, type ReactNode } from 'react'
+import { createMemoryRouter, RouterProvider } from 'react-router'
 
 /** Fresh QueryClient per test: no retries, no shared cache between tests. */
 export function createTestQueryClient() {
@@ -16,10 +16,15 @@ export function renderWithProviders(
   ui: ReactElement,
   { route = '/', queryClient = createTestQueryClient(), ...options }: Options = {},
 ) {
+  // A data router (not <MemoryRouter>) so data-router APIs such as useBlocker work in tests.
+  // The splat route lets the UI under test declare its own <Routes>.
   function Wrapper({ children }: { children: ReactNode }) {
+    const [router] = useState(() =>
+      createMemoryRouter([{ path: '*', element: children }], { initialEntries: [route] }),
+    )
     return (
       <QueryClientProvider client={queryClient}>
-        <MemoryRouter initialEntries={[route]}>{children}</MemoryRouter>
+        <RouterProvider router={router} />
       </QueryClientProvider>
     )
   }

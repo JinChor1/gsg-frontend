@@ -28,6 +28,8 @@ export default defineConfig(({ mode }) => {
     build: {
       target: 'es2022',
       sourcemap: mode !== 'production',
+      // dist/.vite/manifest.json: chunk graph used by scripts/check-bundle-size.mjs.
+      manifest: true,
       rolldownOptions: {
         output: {
           // Split rarely-changing vendor code into its own long-cacheable chunks.
@@ -36,6 +38,12 @@ export default defineConfig(({ mode }) => {
               { name: 'react', test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/ },
               { name: 'router', test: /node_modules[\\/]react-router/ },
               { name: 'query', test: /node_modules[\\/]@tanstack/ },
+              // Form stack, shared by the Add Teacher / Add Class pages: one long-cacheable chunk.
+              // It is still counted in each route's budget (scripts/check-bundle-size.mjs).
+              {
+                name: 'forms',
+                test: /node_modules[\\/](react-hook-form|@hookform|zod)[\\/]/,
+              },
             ],
           },
         },
