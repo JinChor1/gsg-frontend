@@ -1,7 +1,10 @@
 /** @type {import('jest').Config} */
 export default {
-  testEnvironment: 'jsdom',
+  // jsdom + Node's Request/AbortSignal, needed by the React Router data router.
+  testEnvironment: '<rootDir>/src/test/jsdom-environment.cjs',
   roots: ['<rootDir>/src'],
+  // Recycle a worker once it grows past this, so long suites can't run it out of heap.
+  workerIdleMemoryLimit: '512MB',
   setupFiles: ['<rootDir>/src/test/polyfills.ts'],
   setupFilesAfterEnv: ['<rootDir>/src/test/setup.ts'],
   transform: {
